@@ -1,0 +1,55 @@
+npm init
+npm install --save-dev hardhat@^2.14.0 @nomicfoundation/hardhat-toolbox
+npx hardhat --init   (do js - empty config file)
+
+
+add in hardat config
+networks: {
+    hardhat: {
+      chainId: 1337
+    }
+  }
+
+
+create WavePortal.sol
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.0;
+
+contract WavePortal {
+    uint256 public totalWaves;
+
+    function wave() public {
+        totalWaves += 1;
+    }
+}
+
+
+npx hardhat compile
+
+
+
+ignition - create waveportal.js
+const { buildModule } = require("@nomicfoundation/hardhat-ignition/modules");
+
+module.exports = buildModule("WavePortalModule", (m) => {
+  const wavePortal = m.contract("WavePortal");
+  return { wavePortal };
+});
+
+in 2 diff terminals
+npx hardhat node -- keep this running
+npx hardhat ignition deploy ./ignition/modules/WavePortal.js --network localhost
+
+if code changes - npx hardhat ignition deploy ./ignition/modules/WavePortal.js --network localhost --reset
+
+
+npx hardhat console --network localhost
+
+run line by line in the above
+const { ethers } = require("hardhat");
+const factory = await ethers.getContractFactory("WavePortal");
+const wavePortal = factory.attach("YOUR_NEW_DEPLOYED_ADDRESS");
+
+(await wavePortal.totalWaves()).toString(); // should be "0"
+await wavePortal.wave();
+(await wavePortal.totalWaves()).toString(); // should now be "1"
